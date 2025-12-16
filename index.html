@@ -1,0 +1,1549 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>WebGraphApp - Построитель графиков функций</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            background-image: url('https://raw.githubusercontent.com/viv-kk/photo/refs/heads/master/b.jpg');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+        }
+        /* Стили для стартового экрана */
+        .start-screen {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            width: 100%;
+            max-width: 500px;
+            padding: 40px;
+            text-align: center;
+            animation: fadeIn 0.5s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .start-screen h1 {
+            color: #2c3e50;
+            margin-bottom: 30px;
+            font-size: 28px;
+        }
+        .start-screen h1 i {
+            color: #3498db;
+            margin-right: 10px;
+        }
+        .start-screen .logo {
+            font-size: 60px;
+            margin-bottom: 20px;
+            color: #3498db;
+        }
+        .start-screen .description {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 16px;
+            line-height: 1.6;
+        }
+        .start-screen input {
+            width: 100%;
+            padding: 15px;
+            margin: 10px 0;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+        .start-screen input:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+        }
+        .start-screen .auth-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        .start-screen button {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .start-screen .login-btn {
+            background: #3498db;
+            color: white;
+        }
+        .start-screen .login-btn:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.3);
+        }
+        .start-screen .register-btn {
+            background: #2ecc71;
+            color: white;
+        }
+        .start-screen .register-btn:hover {
+            background: #27ae60;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(46, 204, 113, 0.3);
+        }
+        .start-screen .guest-btn {
+            width: 100%;
+            margin-top: 15px;
+            background: #f8f9fa;
+            color: #666;
+            border: 2px solid #e0e0e0;
+        }
+        .start-screen .guest-btn:hover {
+            background: #e9ecef;
+            transform: translateY(-2px);
+        }
+        .status {
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            text-align: center;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        .status.success {
+            background-color: #d5f4e6;
+            color: #27ae60;
+            border: 1px solid #27ae60;
+        }
+        .status.error {
+            background-color: #fadbd8;
+            color: #e74c3c;
+            border: 1px solid #e74c3c;
+        }
+        .status.info {
+            background-color: #d6eaf8;
+            color: #3498db;
+            border: 1px solid #3498db;
+        }
+        /* Стили для основного интерфейса (скрыты по умолчанию) */
+        .main-interface {
+            display: none;
+            width: 100%;
+            max-width: 1200px;
+            opacity: 0;
+            transition: opacity 0.5s;
+        }
+        .main-interface.show {
+            display: block;
+            opacity: 1;
+        }
+        /* Стили основного интерфейса */
+        .app-header {
+            text-align: center;
+            margin-bottom: 30px;
+            color: white;
+        }
+        .app-header h1 {
+            color: #2c3e50;
+            font-size: 32px;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+        .container {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            min-height: auto;
+        }
+        .left-panel, .right-panel {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+            box-sizing: border-box;
+        }
+        .left-panel {
+            flex: 1;
+            min-width: 350px;
+            max-width: 450px;
+            height: fit-content;
+        }
+        .right-panel {
+            flex: 2;
+            min-width: 500px;
+            max-width: 700px;
+            height: fit-content;
+        }
+        h2, h3 {
+            color: #2c3e50;
+            margin-top: 0;
+        }
+        h2 {
+            font-size: 20px;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        .section {
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eee;
+            overflow: visible;
+        }
+        input, button, textarea, select {
+            padding: 12px;
+            margin: 8px 0;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            width: 100%;
+            box-sizing: border-box;
+            transition: all 0.3s;
+        }
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.2);
+        }
+        button {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        button:hover {
+            background-color: #2980b9;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        button.secondary {
+            background-color: #7f8c8d;
+        }
+        button.secondary:hover {
+            background-color: #95a5a6;
+        }
+        button.success {
+            background-color: #27ae60;
+        }
+        button.success:hover {
+            background-color: #229954;
+        }
+        button.danger {
+            background-color: #e74c3c;
+        }
+        button.danger:hover {
+            background-color: #c0392b;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            height: 400px;
+            margin-bottom: 20px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            background-color: white;
+            overflow: hidden;
+        }
+        #graphCanvas {
+            width: 100% !important;
+            height: 100% !important;
+            display: block;
+        }
+        .function-examples {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+        .example-btn {
+            padding: 6px 12px;
+            font-size: 12px;
+            background-color: #ecf0f1;
+            color: #2c3e50;
+            border: 1px solid #bdc3c7;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .example-btn:hover {
+            background-color: #3498db;
+            color: white;
+            border-color: #3498db;
+        }
+        .range-inputs {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        .range-group {
+            display: flex;
+            flex-direction: column;
+        }
+        .range-group label {
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #555;
+        }
+        .function-help {
+            background-color: #fff8e1;
+            padding: 15px;
+            border-radius: 6px;
+            margin-top: 15px;
+            border: 1px solid #ffd54f;
+        }
+        .function-help h4 {
+            margin-top: 0;
+            color: #f57c00;
+        }
+        .help-list {
+            columns: 2;
+            column-gap: 20px;
+        }
+        .graph-list-item {
+            padding: 10px 15px;
+            margin: 8px 0;
+            background-color: #f8f9fa;
+            border-radius: 6px;
+            border-left: 4px solid;
+            transition: all 0.3s;
+        }
+        .graph-list-item:hover {
+            background-color: #e9ecef;
+        }
+        .remove-graph-btn {
+            float: right;
+            padding: 4px 10px;
+            font-size: 12px;
+            background: #e74c3c;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background 0.3s;
+            margin-top: -5px;
+        }
+        .remove-graph-btn:hover {
+            background: #c0392b;
+        }
+        .graph-color-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+            vertical-align: middle;
+        }
+        #graphsList {
+            max-height: 300px;
+            overflow-y: auto;
+            margin-bottom: 10px;
+        }
+        .user-info {
+            background-color: #e8f4fc;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            border: 1px solid #3498db;
+        }
+        /* Новые стили для блока производной */
+        .derivative-section {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #fff8e1;
+            border-radius: 6px;
+            border: 1px solid #ffd54f;
+        }
+        .derivative-section h4 {
+            margin-top: 0;
+            color: #f57c00;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        #derivativeResult {
+            margin-top: 10px;
+            padding: 10px;
+            background: white;
+            border-radius: 4px;
+            border: 1px solid #ddd;
+            font-family: monospace;
+            font-size: 14px;
+            white-space: pre-wrap;
+            word-break: break-word;
+            min-height: 20px;
+            display: none;
+        }
+        #derivativeFunctionSelect option {
+            font-family: monospace;
+            font-size: 13px;
+        }
+        .derivative-controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+            align-items: stretch;
+        }
+        .derivative-controls select {
+            flex: 3;
+            min-height: 42px;
+            font-size: 14px;
+            font-family: monospace;
+        }
+        .derivative-calculate-btn {
+            flex: 1;
+            padding: 8px 10px;
+            background: #f57c00;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            white-space: nowrap;
+            font-size: 12px;
+            transition: all 0.3s;
+            min-height: 42px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .derivative-calculate-btn:hover {
+            background: #e65100;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+            .left-panel, .right-panel {
+                min-width: 100%;
+                max-width: 100%;
+            }
+            .help-list {
+                columns: 1;
+            }
+            .chart-container {
+                height: 350px;
+            }
+            .start-screen {
+                padding: 20px;
+            }
+            .auth-buttons {
+                flex-direction: column;
+            }
+            .derivative-controls {
+                flex-direction: column;
+                gap: 10px;
+            }
+            .derivative-controls select,
+            .derivative-controls button {
+                width: 100%;
+                margin-left: 0;
+                min-height: 44px;
+                flex: none;
+            }
+        }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <!-- Стартовый экран -->
+    <div id="startScreen" class="start-screen">
+        <div class="logo">📈</div>
+        <h1>WebGraphApp</h1>
+        <p class="description">Инструмент для построения графиков функций</p>
+        <div id="startStatus" class="status info">
+            Добро пожаловать! Войдите или зарегистрируйтесь
+        </div>
+        <input type="text" id="startUsername" placeholder="Имя пользователя">
+        <input type="password" id="startPassword" placeholder="Пароль">
+        <div class="auth-buttons">
+            <button class="login-btn" onclick="startLogin()">Войти</button>
+            <button class="register-btn" onclick="startRegister()">Зарегистрироваться</button>
+        </div>
+        <button class="guest-btn" onclick="startAsGuest()">Продолжить как гость</button>
+    </div>
+    <!-- Основной интерфейс (изначально скрыт) -->
+    <div id="mainInterface" class="main-interface">
+        <div class="app-header">
+            <h1>📈 WebGraphApp - Построитель графиков функций</h1>
+        </div>
+        <div class="container">
+            <!-- Левая панель -->
+            <div class="left-panel">
+                <!-- Информация о пользователе -->
+                <div id="userInfo" class="user-info">
+                    <strong>👤 Вход выполнен как:</strong> <span id="usernameDisplay"></span>
+                    <button onclick="logout()" class="secondary" style="margin-top: 10px; width: auto;">Выйти</button>
+                </div>
+                <!-- Статус -->
+                <div id="status" class="status info">
+                    Готов к работе
+                </div>
+                <!-- Построение графика -->
+                <div id="graphSection" class="section">
+                    <h2>📊 Построение графика</h2>
+                    <label><strong>Функция y = f(x):</strong></label>
+                    <input type="text" id="functionInput" placeholder="например: tan(x)" 
+                           style="font-family: monospace; font-size: 16px;" value="tan(x)">
+                    <div class="function-examples">
+                        <div class="example-btn" onclick="setExample('sin(x)')">sin(x)</div>
+                        <div class="example-btn" onclick="setExample('cos(x)')">cos(x)</div>
+                        <div class="example-btn" onclick="setExample('tan(x)')">tan(x)</div>
+                        <div class="example-btn" onclick="setExample('cot(x)')">cot(x)</div>
+                        <div class="example-btn" onclick="setExample('exp(x)')">exp(x)</div>
+                        <div class="example-btn" onclick="setExample('log(x+1)')">log(x+1)</div>
+                        <div class="example-btn" onclick="setExample('sqrt(abs(x))')">sqrt(|x|)</div>
+                        <div class="example-btn" onclick="setExample('x^2')">x²</div>
+                        <div class="example-btn" onclick="setExample('1/(1+x^2)')">1/(1+x²)</div>
+                        <div class="example-btn" onclick="setExample('exp(-x^2)')">exp(-x²)</div>
+                    </div>
+                    <div class="range-inputs">
+                        <div class="range-group">
+                            <label>От X:</label>
+                            <input type="number" id="fromX" value="-3" step="0.1">
+                        </div>
+                        <div class="range-group">
+                            <label>До X:</label>
+                            <input type="number" id="toX" value="3" step="0.1">
+                        </div>
+                        <div class="range-group">
+                            <label>Точек:</label>
+                            <input type="number" id="pointsCount" value="300" min="10" max="5000" step="10">
+                        </div>
+                        <div class="range-group">
+                            <label>Цвет линии:</label>
+                            <input type="color" id="lineColor" value="#3498db">
+                        </div>
+                    </div>
+                    <div style="display: flex; gap: 10px; margin-top: 20px;">
+                        <button onclick="calculateAndPlot()" class="success">🚀 Построить график</button>
+                    </div>
+                    <div class="function-help">
+                        <h4>📝 Справка по функциям:</h4>
+                        <div class="help-list">
+                            <div><strong>Тригонометрия:</strong> sin, cos, tan/tg, cot/ctg</div>
+                            <div><strong>Обратные:</strong> asin, acos, atan</div>
+                            <div><strong>Логарифмы:</strong> log/ln, loga, lg/log10</div>
+                            <div><strong>Экспонента:</strong> exp(x) = e^x</div>
+                            <div><strong>Корни:</strong> sqrt, cbrt</div>
+                            <div><strong>Модуль:</strong> abs, fabs</div>
+                            <div><strong>Округление:</strong> floor, ceil, round</div>
+                            <div><strong>Углы:</strong> rad = &deg; в рад.</div>
+                            <div><strong>Константы:</strong> pi, e</div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Список построенных графиков -->
+                <div id="graphsListSection" class="section">
+                    <h2>📈 Построенные графики</h2>
+                    <div id="graphsList">
+                        <div style="text-align: center; color: #666; padding: 20px;">Нет построенных графиков</div>
+                    </div>
+                    <button onclick="clearAllGraphs()" class="danger" style="width: auto; margin-top: 15px;">
+                        🗑️ Удалить все графики
+                    </button>
+                </div>
+                <!-- Кнопка истории для зарегистрированных пользователей -->
+                <div id="historySection" class="section" style="display: none;">
+                    <h2>📜 История графиков</h2>
+                    <div style="display: flex; gap: 10px; margin-bottom: 15px;">
+                        <button onclick="loadHistory()" style="width: auto;">
+                            🔄 Обновить историю
+                        </button>
+                        <button onclick="clearHistory()" class="danger" style="width: auto;">
+                            🗑️ Очистить всю историю
+                        </button>
+                    </div>
+                    <div id="historyList" style="max-height: 400px; overflow-y: auto; padding-right: 5px;">
+                        <div style="text-align: center; color: #666; padding: 20px;">
+                            Нажмите "Обновить историю" для загрузки
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Правая панель -->
+            <div class="right-panel">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                    <h2 style="margin: 0;">📈 График функции</h2>
+                    <div style="display: flex; gap: 10px;">
+                        <button onclick="saveAsImage()" class="secondary" style="width: auto;">
+                            💾 Сохранить как изображение
+                        </button>
+                        <button onclick="clearAllGraphs()" class="danger" style="width: auto;">
+                            🗑️ Очистить все
+                        </button>
+                    </div>
+                </div>
+                <!-- Контейнер для графика с фиксированной высотой -->
+                <div class="chart-container" id="chartContainer">
+                    <canvas id="graphCanvas"></canvas>
+                </div>
+                <!-- ИЗМЕНЕННЫЙ БЛОК: Добавлен раздел производной -->
+                <div class="graph-info-section">
+                    <h3 style="margin-top: 20px;">Информация о графиках</h3>
+                    <div id="graphDetails" style="margin: 10px 0; padding: 10px; background-color: #f8f9fa; border-radius: 4px;">
+                        График не построен
+                    </div>
+                    <div class="derivative-section">
+                        <h4>🧮 Производная</h4>
+                        <div class="derivative-controls">
+                            <select id="derivativeFunctionSelect">
+                                <option value="">Выберите функцию</option>
+                            </select>
+                            <button onclick="calculateDerivative()" class="derivative-calculate-btn">
+                                📐 Посчитать
+                            </button>
+                        </div>
+                        <div id="derivativeResult">
+                            <!-- Здесь будет результат -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        // Глобальные переменные
+        let currentSessionId = null;
+        let currentUsername = null;
+        let chart = null;
+        let serverUrl = window.location.origin || 'http://localhost:8080';
+        const defaultColors = [
+            '#3498db', '#e74c3c', '#2ecc71', '#f39c12', '#9b59b6',
+            '#1abc9c', '#d35400', '#c0392b', '#16a085', '#8e44ad'
+        ];
+        // Инициализация при загрузке страницы
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('DOM загружен, инициализация...');
+            // Проверяем сохраненную сессию
+            const savedSessionId = localStorage.getItem('sessionId');
+            const savedUsername = localStorage.getItem('username');
+            if (savedSessionId && savedUsername) {
+                // Показываем статус загрузки
+                showStartStatus('⏳ Восстановление сессии...', 'info');
+                // Ждем немного и пытаемся войти автоматически
+                setTimeout(() => {
+                    autoLogin(savedSessionId, savedUsername);
+                }, 500);
+            } else {
+                // Проверяем статус сервера если нет сохраненной сессии
+                checkServerStatus();
+            }
+            // Фокус на поле ввода логина
+            document.getElementById('startUsername').focus();
+            // Обработка нажатия Enter в полях формы
+            document.getElementById('startUsername').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    document.getElementById('startPassword').focus();
+                }
+            });
+            document.getElementById('startPassword').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    startLogin();
+                }
+            });
+        });
+        // Проверка статуса сервера
+        async function checkServerStatus() {
+            try {
+                const response = await fetch(serverUrl);
+                if (response.ok) {
+                    showStartStatus('✅ Подключение успешно', 'success');
+                    return true;
+                } else {
+                    showStartStatus('❌ Ошибка подключения к серверу', 'error');
+                    return false;
+                }
+            } catch (error) {
+                showStartStatus('⚠️ Не удалось подключиться к серверу', 'warning');
+                return false;
+            }
+        }
+        // Автоматический вход
+        async function autoLogin(sessionId, username) {
+            try {
+                currentSessionId = sessionId;
+                currentUsername = username;
+                // Проверяем валидность сессии
+                const response = await fetch(`${serverUrl}/api/checkSession`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ sessionId: sessionId, username: username })
+                }).catch(() => null);
+                if (response && response.ok) {
+                    const data = await response.json();
+                    if (data.success) {
+                        // Успешный автоматический вход
+                        showMainInterface(username, true);
+                        showStatus(`✅ Добро пожаловать, ${username}!`, 'success');
+                        return;
+                    }
+                }
+                // Если сессия невалидна, очищаем
+                localStorage.removeItem('sessionId');
+                localStorage.removeItem('username');
+                showStartStatus('❌ Сессия истекла. Войдите заново.', 'error');
+            } catch (error) {
+                console.error('Ошибка автоматического входа:', error);
+                localStorage.removeItem('sessionId');
+                localStorage.removeItem('username');
+                showStartStatus('❌ Ошибка автоматического входа. Войдите заново.', 'error');
+            }
+        }
+        // Вход с начального экрана
+        async function startLogin() {
+            const username = document.getElementById('startUsername').value.trim();
+            const password = document.getElementById('startPassword').value;
+            if (!username || !password) {
+                showStartStatus('Введите имя пользователя и пароль', 'error');
+                return;
+            }
+            try {
+                showStartStatus('⏳ Вход в систему...', 'info');
+                const response = await fetch(`${serverUrl}/api/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                const data = await response.json();
+                if (data.success) {
+                    currentSessionId = data.sessionId;
+                    currentUsername = data.username;
+                    localStorage.setItem('sessionId', currentSessionId);
+                    localStorage.setItem('username', currentUsername);
+                    // Переходим к основному интерфейсу
+                    showMainInterface(username, true);
+                    showStatus(`✅ Добро пожаловать, ${username}!`, 'success');
+                } else {
+                    showStartStatus(`❌ Ошибка входа: ${data.error}`, 'error');
+                }
+            } catch (error) {
+                showStartStatus(`❌ Ошибка сети: ${error.message}`, 'error');
+            }
+        }
+        // Регистрация с начального экрана
+        async function startRegister() {
+            const username = document.getElementById('startUsername').value.trim();
+            const password = document.getElementById('startPassword').value;
+            if (!username || !password) {
+                showStartStatus('Введите имя пользователя и пароль', 'error');
+                return;
+            }
+            try {
+                showStartStatus('⏳ Регистрация...', 'info');
+                const response = await fetch(`${serverUrl}/api/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                const data = await response.json();
+                if (data.success) {
+                    // После успешной регистрации автоматически входим
+                    showStartStatus('✅ Регистрация успешна! Входим в систему...', 'success');
+                    // Ждем немного и пытаемся войти
+                    setTimeout(async () => {
+                        await startLogin();
+                    }, 1000);
+                } else {
+                    showStartStatus(`❌ Ошибка: ${data.error}`, 'error');
+                }
+            } catch (error) {
+                showStartStatus(`❌ Ошибка сети: ${error.message}`, 'error');
+            }
+        }
+        // Вход как гость
+        function startAsGuest() {
+            currentSessionId = null;
+            currentUsername = 'Гость';
+            // Переходим к основному интерфейсу
+            showMainInterface('Гость', false);
+            showStatus('✅ Работаем без регистрации', 'success');
+        }
+        // Показать основной интерфейс
+        function showMainInterface(username, isRegistered = false) {
+            // Скрываем стартовый экран
+            document.getElementById('startScreen').style.display = 'none';
+            // Показываем основной интерфейс
+            document.getElementById('mainInterface').classList.add('show');
+            // Устанавливаем имя пользователя
+            document.getElementById('usernameDisplay').textContent = username;
+            // Если пользователь не гость, показываем секцию истории
+            if (isRegistered) {
+                document.getElementById('historySection').style.display = 'block';
+            }
+            // Меняем фон тела
+            document.body.style.background = '#f5f5f5';
+            // Инициализируем приложение
+            initApp();
+        }
+        // Инициализация приложения после входа
+        function initApp() {
+            console.log('Инициализация приложения...');
+            initChart();
+            setupEventListeners();
+            // Устанавливаем приветственное сообщение
+            if (currentUsername === 'Гость') {
+                showStatus('✅ Готов к работе в гостевом режиме', 'success');
+            } else {
+                showStatus('✅ Готов к работе', 'success');
+            }
+        }
+        // Настройка обработчиков событий
+        function setupEventListeners() {
+            const funcInput = document.getElementById('functionInput');
+            if (funcInput) {
+                funcInput.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        calculateAndPlot();
+                    }
+                });
+            }
+            // Обработка ресайза окна
+            let resizeTimeout;
+            window.addEventListener('resize', function() {
+                clearTimeout(resizeTimeout);
+                resizeTimeout = setTimeout(function() {
+                    if (chart) {
+                        const container = document.querySelector('.chart-container');
+                        const canvas = document.getElementById('graphCanvas');
+                        canvas.width = container.clientWidth;
+                        canvas.height = container.clientHeight;
+                        chart.resize();
+                        chart.update('none');
+                    }
+                }, 250);
+            });
+        }
+        // Установить пример функции
+        function setExample(expression) {
+            document.getElementById('functionInput').value = expression;
+        }
+        // Инициализация графика
+        function initChart() {
+            console.log('Инициализация графика...');
+            const ctx = document.getElementById('graphCanvas').getContext('2d');
+            const container = document.querySelector('.chart-container');
+            const canvas = document.getElementById('graphCanvas');
+            if (!canvas) {
+                console.error('Canvas не найден!');
+                return;
+            }
+            canvas.width = container.clientWidth;
+            canvas.height = container.clientHeight;
+            console.log('Canvas размеры:', canvas.width, 'x', canvas.height);
+            chart = new Chart(ctx, {
+                type: 'scatter',
+                data: {
+                    datasets: []
+                },
+                options: {
+                    responsive: false,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: {
+                            type: 'linear',
+                            position: 'center',
+                            title: {
+                                display: true,
+                                text: 'X',
+                                font: {
+                                    size: 14,
+                                    weight: 'bold'
+                                }
+                            },
+                            grid: {
+                                color: 'rgba(0,0,0,0.1)'
+                            },
+                            min: -5,
+                            max: 5
+                        },
+                        y: {
+                            type: 'linear',
+                            position: 'center',
+                            title: {
+                                display: true,
+                                text: 'Y = f(X)',
+                                font: {
+                                    size: 14,
+                                    weight: 'bold'
+                                }
+                            },
+                            grid: {
+                                color: 'rgba(0,0,0,0.1)'
+                            },
+                            min: -5,
+                            max: 5
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'top',
+                            labels: {
+                                font: {
+                                    size: 14
+                                },
+                                usePointStyle: true,
+                                pointStyle: 'circle'
+                            }
+                        },
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false,
+                            callbacks: {
+                                label: function(context) {
+                                    return `${context.dataset.label}: (${context.parsed.x.toFixed(3)}, ${context.parsed.y.toFixed(3)})`;
+                                }
+                            }
+                        }
+                    },
+                    elements: {
+                        line: {
+                            spanGaps: false
+                        },
+                        point: {
+                            radius: 0,
+                            hoverRadius: 3
+                        }
+                    },
+                    animation: {
+                        duration: 300
+                    },
+                    interaction: {
+                        intersect: false,
+                        mode: 'nearest'
+                    }
+                }
+            });
+            console.log('График инициализирован');
+        }
+        // Обновление графика
+        function updateChart(points, expression, color) {
+            if (!chart) {
+                console.error('Chart не инициализирован');
+                return;
+            }
+            console.log('Добавление графика:', expression, 'точек:', points.length);
+            // Фильтруем точки, преобразуем null в undefined (Chart.js понимает undefined)
+            const chartData = points.map(p => ({
+                x: p.x,
+                y: p.y === null ? undefined : p.y
+            }));
+            // Проверяем, является ли это производной (содержит f'(x))
+            const isDerivative = expression.includes("f'(x)");
+            let label;
+            if (isDerivative) {
+                // Для производной: y = f'(x) = исходная_функция
+                // Здесь expression уже содержит "f'(x) = ...", 
+                // нам нужно сохранить исходное выражение, но изменить формат
+                // Определяем исходную функцию из датасета
+                const select = document.getElementById('derivativeFunctionSelect');
+                const selectedIndex = parseInt(select.value);
+                let originalFunction = expression;
+                if (!isNaN(selectedIndex) && chart.data.datasets[selectedIndex]) {
+                    // Получаем исходную функцию из выбранного датасета
+                    const originalDataset = chart.data.datasets[selectedIndex];
+                    originalFunction = originalDataset.label.replace('y = ', '');
+                }
+                label = `y = f'(x) = (${originalFunction})'`;
+            } else {
+                // Для обычной функции: y = f(x)
+                label = `y = ${expression}`;
+            }
+            const newDataset = {
+                label: label,
+                data: chartData,
+                borderColor: color,
+                backgroundColor: color + '20',
+                borderWidth: 2,
+                pointRadius: 0,
+                pointHoverRadius: 3,
+                fill: false,
+                tension: 0.2,
+                showLine: true,
+                spanGaps: false
+            };
+            // Добавляем новый график
+            chart.data.datasets.push(newDataset);
+            // Автоматическое масштабирование
+            updateChartScale();
+            chart.update();
+            // Обновляем информацию
+            updateGraphInfo();
+            updateGraphsList();
+            updateDerivativeFunctionList(); // Обновляем список для производной
+            return chart.data.datasets.length - 1;
+        }
+        // Обновление масштаба графика
+        function updateChartScale() {
+            if (chart.data.datasets.length > 0) {
+                let allXValues = [];
+                let allYValues = [];
+                chart.data.datasets.forEach(dataset => {
+                    dataset.data.forEach(point => {
+                        if (point.y !== undefined && point.y !== null) {
+                            allXValues.push(point.x);
+                            allYValues.push(point.y);
+                        }
+                    });
+                });
+                if (allXValues.length > 0 && allYValues.length > 0) {
+                    const xMin = Math.min(...allXValues);
+                    const xMax = Math.max(...allXValues);
+                    const yMin = Math.min(...allYValues);
+                    const yMax = Math.max(...allYValues);
+                    const xPadding = Math.max((xMax - xMin) * 0.05, 0.1);
+                    const yPadding = Math.max((yMax - yMin) * 0.05, 0.1);
+                    const maxAbsX = Math.max(Math.abs(xMin - xPadding), Math.abs(xMax + xPadding));
+                    const maxAbsY = Math.max(Math.abs(yMin - yPadding), Math.abs(yMax + yPadding));
+                    chart.options.scales.x.min = -maxAbsX;
+                    chart.options.scales.x.max = maxAbsX;
+                    chart.options.scales.y.min = -maxAbsY;
+                    chart.options.scales.y.max = maxAbsY;
+                }
+            }
+        }
+        // Обновление информации о графиках
+        function updateGraphInfo() {
+            const info = document.getElementById('graphDetails');
+            if (!chart || chart.data.datasets.length === 0) {
+                info.innerHTML = '<span style="color: #666;">Графики не построены</span>';
+                return;
+            }
+            let totalPoints = 0;
+            let validPoints = 0;
+            chart.data.datasets.forEach(dataset => {
+                dataset.data.forEach(point => {
+                    totalPoints++;
+                    if (point.y !== undefined && point.y !== null) {
+                        validPoints++;
+                    }
+                });
+            });
+            const xMin = chart.scales.x.min || chart.options.scales.x.min || 0;
+            const xMax = chart.scales.x.max || chart.options.scales.x.max || 0;
+            const yMin = chart.scales.y.min || chart.options.scales.y.min || 0;
+            const yMax = chart.scales.y.max || chart.options.scales.y.max || 0;
+            info.innerHTML = `
+                <strong>Всего графиков:</strong> ${chart.data.datasets.length}<br>
+                <strong>Диапазон X:</strong> от ${xMin.toFixed(2)} до ${xMax.toFixed(2)}<br>
+                <strong>Диапазон Y:</strong> от ${yMin.toFixed(2)} до ${yMax.toFixed(2)}<br>
+            `;
+        }
+        // Обновление списка графиков
+        function updateGraphsList() {
+            const graphsList = document.getElementById('graphsList');
+            if (!chart || chart.data.datasets.length === 0) {
+                graphsList.innerHTML = '<div style="text-align: center; color: #666; padding: 20px;">Нет построенных графиков</div>';
+                return;
+            }
+            let html = '';
+            chart.data.datasets.forEach((dataset, index) => {
+                const color = dataset.borderColor;
+                const validPoints = dataset.data.filter(p => p.y !== undefined && p.y !== null).length;
+                const totalPoints = dataset.data.length;
+                const label = dataset.label;
+                html += `
+                    <div class="graph-list-item" style="border-left-color: ${color};">
+                        <span class="graph-color-indicator" style="background-color: ${color};"></span>
+                        <strong>${label}</strong><br>
+                        <small>Точек: ${validPoints}/${totalPoints}</small>
+                        <button onclick="removeGraph(${index})" class="remove-graph-btn">
+                            ✕ Удалить
+                        </button>
+                    </div>
+                `;
+            });
+            graphsList.innerHTML = html;
+        }
+        // НОВАЯ ФУНКЦИЯ: Обновление списка функций для производной
+        function updateDerivativeFunctionList() {
+            const select = document.getElementById('derivativeFunctionSelect');
+            // Сохраняем текущее значение
+            const currentValue = select.value;
+            // Очищаем список
+            select.innerHTML = '<option value="">Выберите функцию</option>';
+            if (!chart || chart.data.datasets.length === 0) {
+                return;
+            }
+            // Добавляем все построенные функции (только исходные, не производные)
+            chart.data.datasets.forEach((dataset, index) => {
+                // Пропускаем производные (они содержат f'(x))
+                if (!dataset.label.includes("f'(x)")) {
+                    const option = document.createElement('option');
+                    option.value = index;
+                    option.textContent = dataset.label;
+                    select.appendChild(option);
+                }
+            });
+            // Восстанавливаем предыдущее значение если возможно
+            if (currentValue !== "" && chart.data.datasets[currentValue]) {
+                select.value = currentValue;
+            }
+        }
+        // Удалить конкретный график
+        function removeGraph(index) {
+            if (chart && chart.data.datasets.length > index) {
+                const dataset = chart.data.datasets[index];
+                const isDerivative = dataset.label.includes("f'(x)");
+                chart.data.datasets.splice(index, 1);
+                chart.update();
+                updateGraphInfo();
+                updateGraphsList();
+                updateDerivativeFunctionList();
+
+                // Если удалили производную — скрываем результат
+                if (isDerivative) {
+                    const resultElement = document.getElementById('derivativeResult');
+                    resultElement.style.display = 'none';
+                }
+
+                showStatus('✅ График удален', 'success');
+            }
+        }
+        // Очистить все графики
+        function clearAllGraphs() {
+            if (chart && chart.data.datasets.length > 0 && confirm('Удалить все графики?')) {
+                chart.data.datasets = [];
+                chart.update();
+                updateGraphInfo();
+                updateGraphsList();
+                updateDerivativeFunctionList();
+                showStatus('✅ Все графики удалены', 'success');
+            } else if (!chart || chart.data.datasets.length === 0) {
+                showStatus('Нет графиков для удаления', 'info');
+            }
+        }
+        // Показать статус в основном интерфейсе
+        function showStatus(message, type = 'info') {
+            const statusEl = document.getElementById('status');
+            statusEl.textContent = message;
+            statusEl.className = `status ${type}`;
+        }
+        // Показать статус на стартовом экране
+        function showStartStatus(message, type = 'info') {
+            const statusEl = document.getElementById('startStatus');
+            statusEl.textContent = message;
+            statusEl.className = `status ${type}`;
+        }
+        // Основная функция построения графика
+        async function calculateAndPlot() {
+            const expression = document.getElementById('functionInput').value.trim();
+            if (!expression) {
+                showStatus('❌ Введите функцию для построения', 'error');
+                return;
+            }
+            let from = parseFloat(document.getElementById('fromX').value);
+            let to = parseFloat(document.getElementById('toX').value);
+            let points = parseInt(document.getElementById('pointsCount').value);
+            if (isNaN(from) || isNaN(to) || from >= to) {
+                showStatus('❌ Неверный диапазон X', 'error');
+                return;
+            }
+            if (isNaN(points) || points < 10 || points > 5000) {
+                showStatus('❌ Количество точек должно быть от 10 до 5000', 'error');
+                return;
+            }
+            const exprLower = expression.toLowerCase();
+            const isTrigonometric = exprLower.includes('tan') || exprLower.includes('cot') || 
+                                  exprLower.includes('ctg') || exprLower.includes('tg');
+            // Автокоррекция для тригонометрических функций с асимптотами
+            if (isTrigonometric) {
+                if (to - from > 3 * Math.PI) {
+                    const center = (from + to) / 2;
+                    from = center - 1.5 * Math.PI;
+                    to = center + 1.5 * Math.PI;
+                    document.getElementById('fromX').value = from.toFixed(2);
+                    document.getElementById('toX').value = to.toFixed(2);
+                    showStatus('⚠️ Диапазон скорректирован для лучшего отображения', 'warning');
+                }
+                points = Math.min(points * 2, 2000);
+                document.getElementById('pointsCount').value = points;
+            }
+            showStatus('⏳ Вычисление на сервере...', 'info');
+            try {
+                const response = await fetch(`${serverUrl}/api/calculate`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        expression: expression,
+                        from: from,
+                        to: to,
+                        points: points
+                    })
+                });
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                const data = await response.json();
+                if (data.success) {
+                    const userColor = document.getElementById('lineColor').value;
+                    const color = userColor !== '#3498db' ? userColor : 
+                        defaultColors[chart.data.datasets.length % defaultColors.length];
+                    updateChart(data.points, expression, color);
+                    showStatus(`✅ График построен`, 'success');
+                    if (currentSessionId && currentUsername !== 'Гость') {
+                        // Сохраняем асинхронно, не показывая статус загрузки истории
+                        saveGraphToServer(expression, data.points, from, to)
+                            .then(() => {
+                                // Только показываем, что сохранено, без загрузки всей истории
+                                showStatus(`✅ График построен и сохранен`, 'success');
+                            })
+                            .catch(error => {
+                                // Если ошибка сохранения - игнорируем, основной график уже построен
+                                console.log('График сохранён локально, но не на сервере:', error);
+                            });
+                    }
+                    document.getElementById('functionInput').value = '';
+                } else {
+                    showStatus(`❌ Ошибка: ${data.error}`, 'error');
+                }
+            } catch (error) {
+                console.error('Ошибка при построении графика:', error);
+                showStatus(`❌ Ошибка: ${error.message}`, 'error');
+            }
+        }
+        // Сохранение графика на сервере
+        async function saveGraphToServer(expression, points, fromX, toX) {
+            try {
+                // Фильтруем null точки перед сохранением
+                const validPoints = points.filter(p => p.y !== null);
+                const response = await fetch(`${serverUrl}/api/plot`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        sessionId: currentSessionId,
+                        function: expression,
+                        points: validPoints,
+                        fromX: fromX,
+                        toX: toX
+                    })
+                });
+                const data = await response.json();
+                return data;
+            } catch (error) {
+                console.error('Ошибка сохранения графика:', error);
+                throw error;
+            }
+        }
+        // Загрузка истории графиков
+        async function loadHistory() {
+            if (!currentSessionId) {
+                showStatus('❌ Войдите, чтобы просмотреть историю', 'warning');
+                return;
+            }
+            try {
+                showStatus('⏳ Загрузка истории...', 'info');
+                const response = await fetch(`${serverUrl}/api/history`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ sessionId: currentSessionId })
+                });
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                const data = await response.json();
+                if (data.success) {
+                    const historyList = document.getElementById('historyList');
+                    historyList.innerHTML = '';
+                    if (data.history && data.history.length > 0) {
+                        // Сортируем по дате (новые сверху)
+                        const sortedHistory = [...data.history].sort((a, b) => {
+                            return new Date(b.date) - new Date(a.date);
+                        });
+                        sortedHistory.forEach((item, index) => {
+                            const div = document.createElement('div');
+                            div.className = 'history-item';
+                            const points = item.points ? item.points.split(';').filter(p => p) : [];
+                            const functionName = item.function || 'Неизвестная функция';
+                            // Обрезаем длинные названия функций
+                            const shortFunction = functionName.length > 50 
+                                ? functionName.substring(0, 47) + '...' 
+                                : functionName;
+                            // Экранируем кавычки для корректной работы onclick
+                            const escapedPoints = (item.points || '').replace(/"/g, '&quot;');
+                            const escapedFunction = (item.function || '').replace(/"/g, '&quot;');
+                            div.innerHTML = `
+                                <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                                    <div>
+                                        <strong>${shortFunction}</strong><br>
+                                        <small style="color: #666;">
+                                            📅 ${item.date} | 
+                                            📊 Точек: ${points.length} | 
+                                            📏 X: [${item.fromX?.toFixed(2) || '?'}...${item.toX?.toFixed(2) || '?'}]
+                                        </small>
+                                    </div>
+                                </div>
+                                <div style="margin-top: 10px; display: flex; gap: 8px;">
+                                    <button onclick="loadGraphFromHistory('${escapedPoints}', '${escapedFunction}', ${item.fromX || -5}, ${item.toX || 5})" 
+                                            style="padding: 6px 12px; font-size: 12px; background-color: #3498db; color: white; border: none; border-radius: 4px; cursor: pointer;">
+                                        📈 Загрузить
+                                    </button>
+                                    <button onclick="deleteHistoryItem(${item.id})" 
+                                            style="padding: 6px 12px; font-size: 12px; background-color: #e74c3c; color: white; border: none; border-radius: 4px; cursor: pointer;">
+                                        🗑️ Удалить
+                                    </button>
+                                </div>
+                            `;
+                            historyList.appendChild(div);
+                        });
+                        showStatus(`✅ Загружено ${data.history.length} графиков из истории`, 'success');
+                    } else {
+                        historyList.innerHTML = '<div style="text-align: center; color: #666; padding: 20px;">Нет сохраненных графиков</div>';
+                        showStatus('📭 История графиков пуста', 'info');
+                    }
+                } else {
+                    showStatus(`❌ Ошибка: ${data.error}`, 'error');
+                }
+            } catch (error) {
+                console.error('Ошибка загрузки истории:', error);
+                showStatus(`❌ Ошибка сети: ${error.message}`, 'error');
+            }
+        }
+        // Улучшенная функция загрузки графика из истории
+        function loadGraphFromHistory(pointsStr, functionExpression, fromX = -5, toX = 5) {
+            try {
+                const points = [];
+                if (pointsStr && pointsStr !== 'undefined') {
+                    const pairs = pointsStr.split(";").filter(p => p.trim() !== "");
+                    for (const pair of pairs) {
+                        const xy = pair.split(",");
+                        if (xy.length === 2) {
+                            const x = parseFloat(xy[0]);
+                            const y = parseFloat(xy[1]);
+                            if (!isNaN(x) && !isNaN(y)) {
+                                points.push({ x: x, y: y });
+                            }
+                        }
+                    }
+                }
+                if (points.length > 0) {
+                    // Устанавливаем диапазон из истории
+                    document.getElementById('fromX').value = fromX;
+                    document.getElementById('toX').value = toX;
+                    // Устанавливаем функцию
+                    document.getElementById('functionInput').value = functionExpression || 'Из истории';
+                    // Выбираем цвет
+                    const color = defaultColors[chart.data.datasets.length % defaultColors.length];
+                    // Добавляем график
+                    updateChart(points, functionExpression || 'из истории', color);
+                    showStatus(`✅ Загружен график ${functionExpression || 'из истории'}`, 'success');
+                } else {
+                    showStatus('❌ Нет данных для загрузка', 'error');
+                }
+            } catch (error) {
+                showStatus(`❌ Ошибка загрузки: ${error.message}`, 'error');
+            }
+        }
+        // Функция удаления элемента истории
+        async function deleteHistoryItem(graphId) {
+            if (!confirm(`Удалить график #${graphId} из истории?`)) {
+                return;
+            }
+            if (!currentSessionId) {
+                showStatus('❌ Войдите, чтобы управлять историей', 'warning');
+                return;
+            }
+            try {
+                const response = await fetch(`${serverUrl}/api/delete`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ 
+                        sessionId: currentSessionId,
+                        graphId: graphId })
+                });
+                const data = await response.json();
+                if (data.success) {
+                    showStatus('✅ График удален из истории', 'success');
+                    loadHistory(); // Обновляем список
+                } else {
+                    showStatus(`❌ Ошибка удаления: ${data.error}`, 'error');
+                }
+            } catch (error) {
+                showStatus(`❌ Ошибка сети: ${error.message}`, 'error');
+            }
+        }
+        // Очистка всей истории
+        async function clearHistory() {
+            if (!currentSessionId) {
+                showStatus('❌ Войдите, чтобы управлять историей', 'warning');
+                return;
+            }
+            if (!confirm('Удалить ВСЮ историю графиков? Это действие нельзя отменить.')) {
+                return;
+            }
+            try {
+                const response = await fetch(`${serverUrl}/api/clearHistory`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ sessionId: currentSessionId })
+                });
+                const data = await response.json();
+                if (data.success) {
+                    showStatus('✅ Вся история удалена', 'success');
+                    loadHistory(); // Обновляем список
+                } else {
+                    showStatus(`❌ Ошибка: ${data.error}`, 'error');
+                }
+            } catch (error) {
+                showStatus(`❌ Ошибка сети: ${error.message}`, 'error');
+            }
+        }
+        // НОВАЯ ФУНКЦИЯ: Вычисление производной
+        async function calculateDerivative() {
+            const select = document.getElementById('derivativeFunctionSelect');
+            const selectedIndex = parseInt(select.value);
+            if (isNaN(selectedIndex) || !chart.data.datasets[selectedIndex]) {
+                showStatus('❌ Выберите функцию для вычисления производной', 'error');
+                return;
+            }
+            const dataset = chart.data.datasets[selectedIndex];
+            // Получаем исходную функцию (убираем "y = " из начала)
+            const originalExpression = dataset.label.replace('y = ', '');
+            // Получаем диапазон X из данных графика
+            const xValues = dataset.data.filter(p => p.y !== undefined && p.y !== null)
+                                       .map(p => p.x);
+            if (xValues.length < 2) {
+                showStatus('❌ Недостаточно данных для вычисления производной', 'error');
+                return;
+            }
+            const from = Math.min(...xValues);
+            const to = Math.max(...xValues);
+            const points = Math.min(xValues.length, 500);
+            showStatus('⏳ Вычисление производной на сервере...', 'info');
+            try {
+                const response = await fetch(`${serverUrl}/api/derivative`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        expression: originalExpression,
+                        from: from,
+                        to: to,
+                        points: points,
+                        h: 1e-5 // Шаг дифференцирования
+                    })
+                });
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                const data = await response.json();
+                if (data.success) {
+                    // Получаем выражение производной от сервера
+                    const derivativeExpression = data.derivative || `d/dx(${originalExpression})`;
+                    // Добавляем график производной
+                    const color = '#FF5722'; // Оранжевый для производной
+                    const derivativeLabel = `f'(x) = ${derivativeExpression}`;
+                    const derivativeIndex = updateChart(data.points, derivativeLabel, color);
+                    // Обновляем информацию о производной
+                    const resultElement = document.getElementById('derivativeResult');
+                    resultElement.style.display = 'block';
+                    // Находим статистику
+                    const derivativeDataset = chart.data.datasets[derivativeIndex];
+                    const validPoints = derivativeDataset.data.filter(p => p.y !== undefined && p.y !== null);
+                    if (validPoints.length > 0) {
+                        const yValues = validPoints.map(p => p.y);
+                        const maxDeriv = Math.max(...yValues).toFixed(3);
+                        const minDeriv = Math.min(...yValues).toFixed(3);
+                        const avgDeriv = (yValues.reduce((a, b) => a + b, 0) / yValues.length).toFixed(3);
+                        // Находим корни производной (точки экстремума)
+                        const roots = findRoots(derivativeDataset.data);
+                        resultElement.innerHTML = `
+                            <div><strong>Исходная функция:</strong> f(x) = ${originalExpression}</div>
+                            <div><strong>Максимум производной:</strong> ${maxDeriv}</div>
+                            <div><strong>Минимум производной:</strong> ${minDeriv}</div>
+                            <div><strong>Среднее значение производной:</strong> ${avgDeriv}</div>
+                            ${roots.length > 0 ? `<div><strong>Точки экстремума f(x):</strong> x = ${roots.map(r => r.toFixed(3)).join(', ')}</div>` : ''}
+                        `;
+                    }
+                    showStatus(`✅ Производная вычислена и добавлена на график`, 'success');
+                } else {
+                    showStatus(`❌ Ошибка: ${data.error}`, 'error');
+                }
+            } catch (error) {
+                console.error('Ошибка вычисления производной:', error);
+                showStatus(`❌ Ошибка: ${error.message}`, 'error');
+            }
+        }
+        // НОВАЯ ФУНКЦИЯ: Поиск корней (нулей производной)
+        function findRoots(dataset) {
+            const roots = [];
+            const data = dataset.filter(p => p.y !== undefined && p.y !== null);
+            for (let i = 1; i < data.length; i++) {
+                const prevY = data[i-1].y;
+                const currY = data[i].y;
+                // Если производная меняет знак
+                if (prevY * currY <= 0 && Math.abs(prevY) < 100 && Math.abs(currY) < 100) {
+                    // Линейная интерполяция для нахождения корня
+                    const x1 = data[i-1].x;
+                    const x2 = data[i].x;
+                    const y1 = prevY;
+                    const y2 = currY;
+                    if (y1 !== y2) {
+                        const root = x1 - y1 * (x2 - x1) / (y2 - y1);
+                        roots.push(root);
+                    }
+                }
+            }
+            return roots.slice(0, 10); // Ограничиваем количество корней
+        }
+        // Выход
+        async function logout() {
+            try {
+                if (currentSessionId && currentUsername !== 'Гость') {
+                    const response = await fetch(`${serverUrl}/api/logout`);
+                    const data = await response.json();
+                }
+                // Сбрасываем все переменные
+                currentSessionId = null;
+                currentUsername = null;
+                // Очищаем localStorage
+                localStorage.removeItem('sessionId');
+                localStorage.removeItem('username');
+                // Перезагружаем страницу для возврата к стартовому экрану
+                window.location.reload();
+            } catch (error) {
+                console.error('Ошибка при выходе:', error);
+                // Все равно перезагружаем страницу
+                window.location.reload();
+            }
+        }
+        // Сохранить как изображение
+        function saveAsImage() {
+            if (!chart || chart.data.datasets.length === 0) {
+                showStatus('Нет графиков для сохранения', 'warning');
+                return;
+            }
+            const timestamp = new Date().toISOString().slice(0,10).replace(/-/g, '');
+            const filename = `graph-${timestamp}.png`;
+            const link = document.createElement('a');
+            link.download = filename;
+            link.href = chart.toBase64Image();
+            link.click();
+            showStatus(`✅ График сохранен как ${filename}`, 'success');
+        }
+    </script>
+</body>
+</html>
